@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heart Disease Predictor</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f6ff;
+        }
+        .container {
+            width: 420px;
+            margin: auto;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0px 0px 10px gray;
+            border-radius: 8px;
+        }
+        h2 {
+            text-align: center;
+            color: #d62828;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #003049;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        h3 {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>❤️ Heart Disease Prediction</h2>
+
+    <form action="/predict" method="post">
+
+        <input name="male" placeholder="Male (1=Yes, 0=No)" required>
+        <input name="age" placeholder="Age" required>
+        <input name="education" placeholder="Education (1–4)" required>
+        <input name="currentSmoker" placeholder="Current Smoker (1=Yes, 0=No)" required>
+        <input name="cigsPerDay" placeholder="Cigarettes per Day" required>
+        <input name="BPMeds" placeholder="BP Meds (1=Yes, 0=No)" required>
+        <input name="prevalentStroke" placeholder="Stroke History (1=Yes, 0=No)" required>
+        <input name="prevalentHyp" placeholder="Hypertension (1=Yes, 0=No)" required>
+        <input name="diabetes" placeholder="Diabetes (1=Yes, 0=No)" required>
+        <input name="totChol" placeholder="Total Cholesterol" required>
+        <input name="sysBP" placeholder="Systolic BP" required>
+        <input name="diaBP" placeholder="Diastolic BP" required>
+        <input name="BMI" placeholder="BMI" required>
+        <input name="heartRate" placeholder="Heart Rate" required>
+        <input name="glucose" placeholder="Glucose Level" required>
+
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction_text %}
+        <h3>{{ prediction_text }}</h3>
+    {% endif %}
+</div>
+</body>
+</html>

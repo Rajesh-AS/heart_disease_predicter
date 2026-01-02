@@ -1,5 +1,5 @@
-streamlit
-pandas
+flask
 numpy
+pandas
 scikit-learn
 joblib

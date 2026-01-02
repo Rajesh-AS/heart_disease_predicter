@@ -1,66 +1,55 @@
-import streamlit as st
+import os
 import numpy as np
 import joblib
-import os
+from flask import Flask, render_template, request
 
-# -------------------------
-# Page Config
-# -------------------------
-st.set_page_config(
-    page_title="Heart Disease Prediction",
-    page_icon="❤️",
-    layout="centered"
-)
+app = Flask(__name__)
 
-st.title("❤️ Heart Disease Prediction App")
-st.write("Predict the 10-year risk of heart disease using medical data.")
-
-# -------------------------
-# Load Model & Scaler
-# -------------------------
+# Base directory
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-model = joblib.load(os.path.join(BASE_DIR, "models", "heart_model.pkl"))
-scaler = joblib.load(os.path.join(BASE_DIR, "models", "scaler.pkl"))
+# Load model & scaler
+model = joblib.load(os.path.join(BASE_DIR, "heart_model.pkl"))
+scaler = joblib.load(os.path.join(BASE_DIR, "scaler.pkl"))
 
-# -------------------------
-# User Inputs
-# -------------------------
-st.header("🧾 Patient Information")
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-male = st.selectbox("Gender", ["Female", "Male"])
-age = st.number_input("Age", 20, 100, 45)
-education = st.selectbox("Education Level", [1, 2, 3, 4])
-current_smoker = st.selectbox("Current Smoker", [0, 1])
-cigs_per_day = st.number_input("Cigarettes Per Day", 0, 100, 0)
-bp_meds = st.selectbox("BP Medication", [0, 1])
-prevalent_stroke = st.selectbox("History of Stroke", [0, 1])
-prevalent_hyp = st.selectbox("Hypertension", [0, 1])
-diabetes = st.selectbox("Diabetes", [0, 1])
-tot_chol = st.number_input("Total Cholesterol", 100, 600, 200)
-sys_bp = st.number_input("Systolic BP", 80, 250, 120)
-dia_bp = st.number_input("Diastolic BP", 50, 150, 80)
-bmi = st.number_input("BMI", 10.0, 60.0, 25.0)
-heart_rate = st.number_input("Heart Rate", 40, 200, 75)
-glucose = st.number_input("Glucose Level", 40, 400, 80)
+@app.route("/predict", methods=["POST"])
+def predict():
+    try:
+        # EXACT 15 FEATURES (same order as training)
+        features = [
+            float(request.form["male"]),
+            float(request.form["age"]),
+            float(request.form["education"]),
+            float(request.form["currentSmoker"]),
+            float(request.form["cigsPerDay"]),
+            float(request.form["BPMeds"]),
+            float(request.form["prevalentStroke"]),
+            float(request.form["prevalentHyp"]),
+            float(request.form["diabetes"]),
+            float(request.form["totChol"]),
+            float(request.form["sysBP"]),
+            float(request.form["diaBP"]),
+            float(request.form["BMI"]),
+            float(request.form["heartRate"]),
+            float(request.form["glucose"])
+        ]
 
-# Convert gender
-male = 1 if male == "Male" else 0
+        # Scale input
+        scaled_input = scaler.transform([features])
 
-# -------------------------
-# Prediction
-# -------------------------
-if st.button("🔍 Predict"):
-    input_data = np.array([[
-        male, age, education, current_smoker, cigs_per_day,
-        bp_meds, prevalent_stroke, prevalent_hyp, diabetes,
-        tot_chol, sys_bp, dia_bp, bmi, heart_rate, glucose
-    ]])
+        # Prediction
+        prediction = model.predict(scaled_input)[0]
 
-    input_scaled = scaler.transform(input_data)
-    prediction = model.predict(input_scaled)[0]
+        result = "❤️ Heart Disease Risk Detected" if prediction == 1 else "✅ No Heart Disease Risk"
 
-    if prediction == 1:
-        st.error("⚠️ High Risk of Heart Disease")
-    else:
-        st.success("✅ Low Risk of Heart Disease")
+        return render_template("index.html", prediction_text=result)
+
+    except Exception as e:
+        return render_template("index.html", prediction_text=f"Error: {e}")
+
+if __name__ == "__main__":
+    app.run(debug=True)
