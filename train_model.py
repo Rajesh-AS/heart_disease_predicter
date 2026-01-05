@@ -11,7 +11,7 @@ from sklearn.metrics import accuracy_score
 # Paths
 # -------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(BASE_DIR, "data", "framingham_heart_disease.csv")
+DATA_PATH = os.path.join(BASE_DIR, "framingham_heart_disease.csv")
 MODEL_DIR = os.path.join(BASE_DIR, "models")
 
 os.makedirs(MODEL_DIR, exist_ok=True)
@@ -55,9 +55,7 @@ model.fit(X_train_scaled, y_train)
 # -------------------------
 # Evaluation
 # -------------------------
-y_pred = model.predict(X_test_scaled)
-accuracy = accuracy_score(y_test, y_pred)
-
+accuracy = accuracy_score(y_test, model.predict(X_test_scaled))
 print(f"✅ Model Accuracy: {accuracy:.2f}")
 
 # -------------------------
@@ -66,14 +64,4 @@ print(f"✅ Model Accuracy: {accuracy:.2f}")
 joblib.dump(model, os.path.join(MODEL_DIR, "heart_model.pkl"))
 joblib.dump(scaler, os.path.join(MODEL_DIR, "scaler.pkl"))
 
-print("✅ Model & Scaler saved successfully")
-import os
-import joblib
-
-# create models folder if not exists
-os.makedirs("models", exist_ok=True)
-
-# save model
-joblib.dump(model, "models/heart_model.pkl")
-
-print("✅ heart_model.pkl saved successfully")
+print("✅ Model and scaler saved successfully")
