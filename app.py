@@ -1,57 +1,56 @@
-import os
+import streamlit as st
 import numpy as np
 import joblib
-from flask import Flask, render_template, request
+import os
 
-app = Flask(__name__)
+st.set_page_config(page_title="Heart Disease Prediction", page_icon="❤️")
 
-# Base directory
+st.title("❤️ Heart Disease Prediction App")
+st.write("Predict 10-year heart disease risk using medical parameters")
+
+# -------------------------
+# Load model & scaler safely
+# -------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "models", "heart_model.pkl")
+SCALER_PATH = os.path.join(BASE_DIR, "models", "scaler.pkl")
 
-# Load model & scaler
-model = joblib.load(os.path.join(BASE_DIR, "heart_model.pkl"))
-scaler = joblib.load(os.path.join(BASE_DIR, "scaler.pkl"))
+try:
+    model = joblib.load(MODEL_PATH)
+    scaler = joblib.load(SCALER_PATH)
+    st.success("✅ Model loaded successfully")
+except Exception as e:
+    st.error(f"❌ Error loading model files: {e}")
+    st.stop()
 
-@app.route("/")
-def home():
-    return render_template("index.html")
+# -------------------------
+# User Inputs (15 features)
+# -------------------------
+male = st.selectbox("Male", [0, 1])
+age = st.number_input("Age", 20, 100, 45)
+education = st.number_input("Education Level", 1, 4, 2)
+currentSmoker = st.selectbox("Current Smoker", [0, 1])
+cigsPerDay = st.number_input("Cigarettes Per Day", 0, 60, 0)
+BPMeds = st.selectbox("BP Medication", [0, 1])
+prevalentStroke = st.selectbox("Previous Stroke", [0, 1])
+prevalentHyp = st.selectbox("Hypertension", [0, 1])
+diabetes = st.selectbox("Diabetes", [0, 1])
+totChol = st.number_input("Total Cholesterol", 100, 400, 200)
+sysBP = st.number_input("Systolic BP", 90, 250, 120)
+diaBP = st.number_input("Diastolic BP", 60, 150, 80)
+BMI = st.number_input("BMI", 10.0, 60.0, 25.0)
+heartRate = st.number_input("Heart Rate", 40, 150, 75)
+glucose = st.number_input("Glucose Level", 40, 300, 90)
 
-@app.route("/predict", methods=["POST"])
-def predict():
-    try:
-        # EXACT 15 FEATURES (same order as training)
-        features = [
-            float(request.form["male"]),
-            float(request.form["age"]),
-            float(request.form["education"]),
-            float(request.form["currentSmoker"]),
-            float(request.form["cigsPerDay"]),
-            float(request.form["BPMeds"]),
-            float(request.form["prevalentStroke"]),
-            float(request.form["prevalentHyp"]),
-            float(request.form["diabetes"]),
-            float(request.form["totChol"]),
-            float(request.form["sysBP"]),
-            float(request.form["diaBP"]),
-            float(request.form["BMI"]),
-            float(request.form["heartRate"]),
-            float(request.form["glucose"])
-        ]
+if st.button("Predict Heart Disease"):
+    input_data = np.array([[male, age, education, currentSmoker, cigsPerDay,
+                            BPMeds, prevalentStroke, prevalentHyp, diabetes,
+                            totChol, sysBP, diaBP, BMI, heartRate, glucose]])
 
-        # Scale input
-        scaled_input = scaler.transform([features])
+    scaled_input = scaler.transform(input_data)
+    prediction = model.predict(scaled_input)[0]
 
-        # Prediction
-        prediction = model.predict(scaled_input)[0]
-
-        result = "❤️ Heart Disease Risk Detected" if prediction == 1 else "✅ No Heart Disease Risk"
-
-        return render_template("index.html", prediction_text=result)
-
-    except Exception as e:
-        return render_template("index.html", prediction_text=f"Error: {e}")
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-
+    if prediction == 1:
+        st.error("❤️ Heart Disease Risk Detected")
+    else:
+        st.success("✅ No Heart Disease Risk Detected")
