@@ -9,7 +9,7 @@ st.title("❤️ Heart Disease Prediction App")
 st.write("Predict 10-year heart disease risk using medical parameters")
 
 # -------------------------
-# Load model & scaler safely
+# Load model & scaler
 # -------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "models", "heart_model.pkl")
@@ -24,7 +24,7 @@ except Exception as e:
     st.stop()
 
 # -------------------------
-# User Inputs (15 features)
+# User Inputs
 # -------------------------
 male = st.selectbox("Male", [0, 1])
 age = st.number_input("Age", 20, 100, 45)
